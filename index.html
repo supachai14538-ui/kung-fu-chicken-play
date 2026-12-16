@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#123d32">
+<meta name="robots" content="noindex,nofollow">
+<title>ไก่ยอดนักสู้ (Kung Fu Chicken)</title>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;background:#123d32;color:#fff4d4;font:16px system-ui,sans-serif}
+main{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:14px;background:radial-gradient(ellipse at 50% 36%,#286446,#123d32 70%)}
+[hidden],#rotate{display:none}
+h1,p{margin:0}h1{font-size:clamp(24px,6vmin,38px);line-height:1.35}small{font-size:14px;color:#dbebcc}
+img{width:min(96px,22vmin);border-radius:24%;box-shadow:0 0 0 2px #f6c665,0 8px 18px #092c2450;margin:4px 0 8px}
+progress{display:block;width:min(70vw,290px);height:10px;accent-color:#ffc55d;margin:4px 0;border:none;border-radius:12px;overflow:hidden}
+progress::-webkit-progress-bar{background:#072e26}progress::-webkit-progress-value{background:#ffc55d}
+button{font:inherit;font-weight:600;border:1px solid #ffe0a8;border-radius:12px;padding:10px 18px;color:#422016;background:#ffd179;cursor:pointer}
+#full{position:absolute;right:8px;top:16%;padding:5px 8px;background:#152d2299;color:white;border-color:#fff7be99;line-height:1;width:36px;height:36px}
+#skip{font-weight:400;color:#fff4d4;background:transparent;border-color:transparent;text-decoration:underline}
+@media(orientation:portrait){.ready #rotate:not([hidden]){display:flex}#full{display:none}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="canvas" tabindex="0" aria-label="ไก่ยอดนักสู้"></canvas>
+<button id="full" aria-label="เต็มจอ" hidden><svg width="18" height="18" viewBox="0 0 18 18"><path d="M1 7V1H7 M11 1H17V7 M1 11V17H7 M11 17H17V11" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+<section id="rotate">
+<img src="index.icon.png" alt="">
+<h1>หมุนเครื่องเป็นแนวนอน</h1>
+<p>จะเห็นฟาร์มและปุ่มควบคุมได้ถนัดขึ้น</p>
+<button id="expand" hidden>เล่นเต็มจอ</button>
+<button id="skip">เล่นแนวตั้งต่อ</button>
+</section>
+<section id="status" role="status" aria-live="polite">
+<img src="index.icon.png" alt="">
+<h1>ไก่ยอดนักสู้</h1>
+<progress id="bar" max="100"></progress>
+<p id="message">กำลังโหลดเกม…</p>
+<small id="tip">ลากจอยซ้ายเพื่อเดิน · ปัดบนฉากเพื่อหมุนกล้อง</small>
+<button id="retry" hidden>ลองอีกครั้ง</button>
+<noscript>กรุณาเปิด JavaScript เพื่อเล่นเกม</noscript>
+</section>
+</main>
+<script src="index.js?v=9f459390a986"></script>
+<script>
+const byId=id=>document.getElementById(id);
+const canvas=byId('canvas'), overlay=byId('status'), bar=byId('bar'), message=byId('message');
+const phone=navigator.maxTouchPoints>0;
+function fit(){
+  const {width:w,height:h}=canvas.getBoundingClientRect();
+  if(!w || !h) return;
+  // Bound the WebGL surface even on phones reporting a 3x or 4x pixel ratio.
+  const scale=Math.min(devicePixelRatio||1,(phone?1536:2048)/Math.max(w,h),Math.sqrt((phone?1100000:2304000)/(w*h)));
+  const width=Math.round(w*scale),height=Math.round(h*scale);
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+}
+fit();
+new ResizeObserver(fit).observe(canvas);
+async function expand(){
+  try{
+    if(document.fullscreenElement){await document.exitFullscreen();return}
+    await document.documentElement.requestFullscreen();
+    if(phone && screen.orientation?.lock) await screen.orientation.lock('landscape');
+  }catch{byId('expand').hidden=true}
+}
+if(document.fullscreenEnabled && phone){
+  byId('full').hidden=byId('expand').hidden=false;
+  byId('full').onclick=byId('expand').onclick=expand;
+  document.onfullscreenchange=()=>{byId('full').ariaLabel=document.fullscreenElement?'ออกจากเต็มจอ':'เต็มจอ'};
+}
+byId('skip').onclick=()=>{byId('rotate').hidden=true;canvas.focus()};
+byId('retry').onclick=()=>location.reload();
+function failure(error){
+  console.error(error);
+  overlay.hidden=false;bar.hidden=true;
+  message.textContent='เปิดเกมไม่สำเร็จ';
+  byId('tip').textContent='ตรวจอินเทอร์เน็ต แล้วเปิดลิงก์ใน Chrome หรือ Safari ที่รองรับ WebGL 2';
+  byId('retry').hidden=false;
+}
+async function boot(){
+  const missing=Engine.getMissingFeatures({threads:false});
+  if(missing.length)throw Error(missing.join(', '));
+  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":2153956,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const engine=new Engine(config);
+  await engine.startGame({onProgress(current,total){
+    if(!total)return;
+    bar.value=100*current/total;
+    message.textContent=current>=total?'กำลังเตรียมฟาร์ม…':'กำลังโหลดเกม '+Math.floor(bar.value)+'%';
+  }});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.body.classList.add('ready');
+    overlay.hidden=true;
+  }));
+}
+boot().catch(failure);
+</script>
+</body>
+</html>
+
