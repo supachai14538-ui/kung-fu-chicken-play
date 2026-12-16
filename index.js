@@ -144,7 +144,7 @@ const Preloader = /** @constructor */ function () { // eslint-disable-line no-un
 		};
 		
         function loadAsset() {
-            if (file.endsWith('.pck')) return fetch(file + '?v=9f459390a986');
+            if (file.endsWith('.pck')) return fetch(file + '?v=ab622936333d');
             if (!file.endsWith('.wasm') || !window.DecompressionStream) return fetch(file);
             return fetch(file + '.bin').then(function (compressed) {
                 if (!compressed.ok || !compressed.body) return fetch(file);
