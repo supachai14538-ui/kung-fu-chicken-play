@@ -47,7 +47,173 @@ button{font:inherit;font-weight:600;border:1px solid #ffe0a8;border-radius:12px;
 <noscript>กรุณาเปิด JavaScript เพื่อเล่นเกม</noscript>
 </section>
 </main>
-<script src="index.js?v=fcd18cf38b93"></script>
+<script>
+// Native Browser Web Audio + HTML5 Audio Engine for reliable zero-stutter sound on iOS Safari, Android Chrome & Desktop
+window.KfcAudio=(()=>{
+  const VER='fbeadfc642';
+  const BGM_BASE_VOL=0.52;
+  const SFX_BASE_VOL=0.88;
+  let ctx=null;
+  let bgmEl=null;
+  let currentTrack='';
+  let bgmMuted=false;
+  let sfxMuted=false;
+  let unlocked=false;
+  let fadeTimer=null;
+  const sfxBuffers=new Map();
+  const sfxPending=new Map();
+
+  function ensureCtx(){
+    if(!ctx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC) ctx=new AC();
+    }
+    if(ctx&&ctx.state==='suspended'){
+      ctx.resume().catch(()=>{});
+    }
+    return ctx;
+  }
+
+  function urlFor(file){
+    return 'audio/'+file+(VER&&VER!=='fbeadfc642'?'?v='+VER:'');
+  }
+
+  function preloadSfx(name){
+    if(sfxBuffers.has(name)||sfxPending.has(name)) return sfxPending.get(name)||Promise.resolve(sfxBuffers.get(name));
+    const c=ensureCtx();
+    if(!c) return Promise.resolve(null);
+    const p=fetch(urlFor(name+'.mp3'))
+      .then(r=>r.ok?r.arrayBuffer():null)
+      .then(buf=>buf?c.decodeAudioData(buf.slice(0)):null)
+      .then(decoded=>{if(decoded)sfxBuffers.set(name,decoded);sfxPending.delete(name);return decoded;})
+      .catch(()=>{sfxPending.delete(name);return null;});
+    sfxPending.set(name,p);
+    return p;
+  }
+
+  function startBgmElement(trackName,fadeSec){
+    if(fadeTimer){clearInterval(fadeTimer);fadeTimer=null;}
+    const oldEl=bgmEl;
+    const el=new Audio(urlFor(trackName));
+    el.loop=true;
+    el.preload='auto';
+    el.muted=bgmMuted;
+    el.volume=(oldEl&&fadeSec>0.05)?0.02:BGM_BASE_VOL;
+    bgmEl=el;
+    const playPromise=el.play();
+    if(playPromise&&playPromise.catch){
+      playPromise.catch(()=>{});
+    }
+    if(oldEl&&oldEl!==el){
+      if(fadeSec>0.05){
+        const steps=12;
+        let step=0;
+        const startOld=oldEl.volume;
+        fadeTimer=setInterval(()=>{
+          step++;
+          const k=step/steps;
+          if(bgmEl===el) el.volume=Math.min(BGM_BASE_VOL,BGM_BASE_VOL*k);
+          oldEl.volume=Math.max(0,startOld*(1-k));
+          if(step>=steps){
+            clearInterval(fadeTimer);fadeTimer=null;
+            try{oldEl.pause();oldEl.src='';}catch{}
+          }
+        },Math.max(25,Math.round((fadeSec*1000)/steps)));
+      }else{
+        try{oldEl.pause();oldEl.src='';}catch{}
+      }
+    }
+  }
+
+  function unlock(){
+    const c=ensureCtx();
+    unlocked=true;
+    if(bgmEl&&!bgmMuted&&bgmEl.paused&&currentTrack){
+      bgmEl.play().catch(()=>{});
+    }else if(!bgmEl&&currentTrack&&!bgmMuted){
+      startBgmElement(currentTrack,0.0);
+    }
+    // Preload core SFX once AudioContext is alive
+    if(c){
+      ['ui_click','ui_open','ui_close','attack_slash','attack_hit','skill_heavy','chicken_ult','heal','coin','mine_hit','item_pickup','victory','defeat'].forEach(preloadSfx);
+    }
+  }
+
+  ['pointerdown','touchstart','mousedown','click','keydown'].forEach(ev=>{
+    window.addEventListener(ev,unlock,{capture:true,passive:true});
+  });
+
+  document.addEventListener('visibilitychange',()=>{
+    if(!bgmEl) return;
+    if(document.hidden){
+      try{bgmEl.pause();}catch{}
+    }else if(!bgmMuted&&currentTrack){
+      bgmEl.play().catch(()=>{});
+    }
+  });
+
+  return {
+    playBgm(filename,fadeSec=0.6){
+      if(!filename) return;
+      if(filename===currentTrack&&bgmEl&&!bgmEl.paused) return;
+      currentTrack=filename;
+      if(bgmMuted){
+        if(bgmEl){try{bgmEl.pause();}catch{}}
+        return;
+      }
+      startBgmElement(filename,unlocked?fadeSec:0.0);
+    },
+    stopBgm(){
+      currentTrack='';
+      if(bgmEl){try{bgmEl.pause();bgmEl.src='';}catch{}bgmEl=null;}
+    },
+    playSfx(name,pitch=1.0,volLinear=1.0){
+      if(sfxMuted||!name) return;
+      const c=ensureCtx();
+      const gainVal=Math.max(0.0,Math.min(1.5,SFX_BASE_VOL*volLinear));
+      const playBuf=buf=>{
+        if(!buf||!c||sfxMuted) return;
+        try{
+          const src=c.createBufferSource();
+          src.buffer=buf;
+          src.playbackRate.value=pitch;
+          const g=c.createGain();
+          g.gain.value=gainVal;
+          src.connect(g);
+          g.connect(c.destination);
+          src.start(0);
+        }catch{}
+      };
+      const cached=sfxBuffers.get(name);
+      if(cached){
+        playBuf(cached);
+      }else{
+        preloadSfx(name).then(buf=>{if(buf)playBuf(buf);});
+      }
+    },
+    setBgmMuted(m){
+      bgmMuted=!!m;
+      if(bgmMuted){
+        if(bgmEl){bgmEl.muted=true;try{bgmEl.pause();}catch{}}
+      }else{
+        ensureCtx();
+        if(bgmEl){
+          bgmEl.muted=false;
+          bgmEl.volume=BGM_BASE_VOL;
+          bgmEl.play().catch(()=>{});
+        }else if(currentTrack){
+          startBgmElement(currentTrack,0.0);
+        }
+      }
+    },
+    setSfxMuted(m){
+      sfxMuted=!!m;
+    },
+    unlock
+  };
+})();
+</script>
+<script src="index.js?v=e766787b1991"></script>
 <script>
 const byId=id=>document.getElementById(id);
 const canvas=byId('canvas'), overlay=byId('status'), bar=byId('bar'), message=byId('message');
@@ -86,7 +252,7 @@ function failure(error){
 async function boot(){
   const missing=Engine.getMissingFeatures({threads:false});
   if(missing.length)throw Error(missing.join(', '));
-  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9726140,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":3764152,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const engine=new Engine(config);
   await engine.startGame({onProgress(current,total){
     if(!total)return;
