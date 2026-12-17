@@ -213,7 +213,7 @@ window.KfcAudio=(()=>{
   };
 })();
 </script>
-<script src="index.js?v=e766787b1991"></script>
+<script src="index.js?v=619c9035057e"></script>
 <script>
 const byId=id=>document.getElementById(id);
 const canvas=byId('canvas'), overlay=byId('status'), bar=byId('bar'), message=byId('message');
@@ -252,7 +252,7 @@ function failure(error){
 async function boot(){
   const missing=Engine.getMissingFeatures({threads:false});
   if(missing.length)throw Error(missing.join(', '));
-  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":3764152,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":3782068,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const engine=new Engine(config);
   await engine.startGame({onProgress(current,total){
     if(!total)return;
