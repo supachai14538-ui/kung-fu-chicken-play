@@ -21,7 +21,7 @@ img{width:min(96px,22vmin);border-radius:24%;box-shadow:0 0 0 2px #f6c665,0 8px 
 progress{display:block;width:min(70vw,290px);height:10px;accent-color:#ffc55d;margin:4px 0;border:none;border-radius:12px;overflow:hidden}
 progress::-webkit-progress-bar{background:#072e26}progress::-webkit-progress-value{background:#ffc55d}
 button{font:inherit;font-weight:600;border:1px solid #ffe0a8;border-radius:12px;padding:10px 18px;color:#422016;background:#ffd179;cursor:pointer}
-#full{position:absolute;right:8px;top:16%;padding:5px 8px;background:#152d2299;color:white;border-color:#fff7be99;line-height:1;width:36px;height:36px}
+#full{position:absolute;right:2.1vh;top:18%;padding:5px;background:#382118ed;color:#ffedb8;border:2px solid #ce9c58;box-shadow:inset 0 0 0 2px #542c15;border-radius:6px;line-height:1;width:9.15vh;height:9.15vh}
 #skip{font-weight:400;color:#fff4d4;background:transparent;border-color:transparent;text-decoration:underline}
 @media(orientation:portrait){.ready #rotate:not([hidden]){display:flex}#full{display:none}}
 </style>
@@ -47,7 +47,7 @@ button{font:inherit;font-weight:600;border:1px solid #ffe0a8;border-radius:12px;
 <noscript>กรุณาเปิด JavaScript เพื่อเล่นเกม</noscript>
 </section>
 </main>
-<script src="index.js?v=29b6df8a682e"></script>
+<script src="index.js?v=9d4b571d92d4"></script>
 <script>
 const byId=id=>document.getElementById(id);
 const canvas=byId('canvas'), overlay=byId('status'), bar=byId('bar'), message=byId('message');
@@ -86,7 +86,7 @@ function failure(error){
 async function boot(){
   const missing=Engine.getMissingFeatures({threads:false});
   if(missing.length)throw Error(missing.join(', '));
-  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":2428200,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":3966772,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const engine=new Engine(config);
   await engine.startGame({onProgress(current,total){
     if(!total)return;
