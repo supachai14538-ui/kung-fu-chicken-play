@@ -47,7 +47,7 @@ button{font:inherit;font-weight:600;border:1px solid #ffe0a8;border-radius:12px;
 <noscript>กรุณาเปิด JavaScript เพื่อเล่นเกม</noscript>
 </section>
 </main>
-<script src="index.js?v=ab622936333d"></script>
+<script src="index.js?v=29b6df8a682e"></script>
 <script>
 const byId=id=>document.getElementById(id);
 const canvas=byId('canvas'), overlay=byId('status'), bar=byId('bar'), message=byId('message');
@@ -86,7 +86,7 @@ function failure(error){
 async function boot(){
   const missing=Engine.getMissingFeatures({threads:false});
   if(missing.length)throw Error(missing.join(', '));
-  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":2419592,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":2428200,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const engine=new Engine(config);
   await engine.startGame({onProgress(current,total){
     if(!total)return;
