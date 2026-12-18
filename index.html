@@ -10,8 +10,9 @@
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
 <style>
+@font-face{font-family:KfcPrompt;src:url("Prompt-Regular.ttf") format("truetype");font-display:swap}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;background:#123d32;color:#fff4d4;font:16px system-ui,sans-serif}
+html,body{margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;background:#123d32;color:#fff4d4;font:16px KfcPrompt,system-ui,sans-serif}
 main{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:14px;background:radial-gradient(ellipse at 50% 36%,#286446,#123d32 70%)}
@@ -50,7 +51,7 @@ button{font:inherit;font-weight:600;border:1px solid #ffe0a8;border-radius:12px;
 <script>
 // Native Browser Web Audio + HTML5 Audio Engine for reliable zero-stutter sound on iOS Safari, Android Chrome & Desktop
 window.KfcAudio=(()=>{
-  const VER='fbeadfc642';
+  const VER='495c9e4dda';
   const BGM_BASE_VOL=0.52;
   const SFX_BASE_VOL=0.88;
   let ctx=null;
@@ -63,19 +64,19 @@ window.KfcAudio=(()=>{
   const sfxBuffers=new Map();
   const sfxPending=new Map();
 
-  function ensureCtx(){
+  function ensureCtx(resume=true){
     if(!ctx){
       const AC=window.AudioContext||window.webkitAudioContext;
       if(AC) ctx=new AC();
     }
-    if(ctx&&ctx.state==='suspended'){
+    if(resume&&ctx&&ctx.state==='suspended'){
       ctx.resume().catch(()=>{});
     }
     return ctx;
   }
 
   function urlFor(file){
-    return 'audio/'+file+(VER&&VER!=='fbeadfc642'?'?v='+VER:'');
+    return 'audio/'+file+(/^[0-9a-f]{10}$/.test(VER)?'?v='+VER:'');
   }
 
   function preloadSfx(name){
@@ -125,9 +126,17 @@ window.KfcAudio=(()=>{
     }
   }
 
+  const gestures=['pointerdown','touchstart','mousedown','click','keydown'];
   function unlock(){
-    const c=ensureCtx();
-    unlocked=true;
+    if(unlocked) return;
+    const c=ensureCtx(false);
+    function ready(){
+      if(c && c.state!=='running') return;
+      unlocked=true;
+      gestures.forEach(ev=>window.removeEventListener(ev,unlock,true));
+    }
+    if(c&&c.state==='suspended') c.resume().then(ready).catch(()=>{});
+    else ready();
     if(bgmEl&&!bgmMuted&&bgmEl.paused&&currentTrack){
       bgmEl.play().catch(()=>{});
     }else if(!bgmEl&&currentTrack&&!bgmMuted){
@@ -139,7 +148,7 @@ window.KfcAudio=(()=>{
     }
   }
 
-  ['pointerdown','touchstart','mousedown','click','keydown'].forEach(ev=>{
+  gestures.forEach(ev=>{
     window.addEventListener(ev,unlock,{capture:true,passive:true});
   });
 
@@ -213,7 +222,7 @@ window.KfcAudio=(()=>{
   };
 })();
 </script>
-<script src="index.js?v=bac01d506fcf"></script>
+<script src="index.js?v=0b7df2a6aa05"></script>
 <script>
 const byId=id=>document.getElementById(id);
 const canvas=byId('canvas'), overlay=byId('status'), bar=byId('bar'), message=byId('message');
@@ -252,7 +261,7 @@ function failure(error){
 async function boot(){
   const missing=Engine.getMissingFeatures({threads:false});
   if(missing.length)throw Error(missing.join(', '));
-  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":3782100,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":3813156,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const engine=new Engine(config);
   await engine.startGame({onProgress(current,total){
     if(!total)return;
