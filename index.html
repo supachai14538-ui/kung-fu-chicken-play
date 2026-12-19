@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#382118">
 <meta name="robots" content="noindex,nofollow">
 <title>ไก่ยอดนักสู้ (Kung Fu Chicken)</title>
-<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png?v=191950a7d7a4" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png?v=191950a7d7a4"/>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png?v=c3c89d64e55e" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png?v=c3c89d64e55e"/>
 
 <style>
 @font-face{font-family:KfcPrompt;src:url("Prompt-Regular.ttf") format("truetype");font-display:swap}
@@ -17,7 +17,7 @@ main{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) en
 canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
 section{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:14px;background:radial-gradient(ellipse at 50% 36%,#993316,#382118 70%)}
 [hidden],#rotate,body:not(.in-world) #full{display:none}
-#status{justify-content:flex-end;gap:0;padding:0 10px 6vh;background:#382118 url("courtyard.webp?v=191950a7d7a4") center/cover no-repeat}
+#status{justify-content:flex-end;gap:0;padding:0 10px 6vh;background:#382118 url("courtyard.webp?v=c3c89d64e55e") center/cover no-repeat}
 #status::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 70%,#271006cc 100%)}
 #status>*{position:relative;text-shadow:0 2px 4px #381403,0 1px 7px #381403}
 #message{font-size:clamp(15px,3.5vh,25px);margin-top:6px}
@@ -41,7 +41,7 @@ button{font:inherit;font-weight:600;border:1px solid #ffe0a8;border-radius:12px;
 <canvas id="canvas" tabindex="0" aria-label="ไก่ยอดนักสู้"></canvas>
 <button id="full" aria-label="เต็มจอ" hidden><svg width="18" height="18" viewBox="0 0 18 18"><path d="M1 7V1H7 M11 1H17V7 M1 11V17H7 M11 17H17V11" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
 <section id="rotate">
-<img src="index.icon.png?v=191950a7d7a4" alt="">
+<img src="index.icon.png?v=c3c89d64e55e" alt="">
 <h1>หมุนเครื่องเป็นแนวนอน</h1>
 <p>จะเห็นฟาร์มและปุ่มควบคุมได้ถนัดขึ้น</p>
 <button id="expand" hidden>เล่นเต็มจอ</button>
@@ -229,7 +229,7 @@ window.KfcAudio=(()=>{
   };
 })();
 </script>
-<script src="index.js?v=191950a7d7a4"></script>
+<script src="index.js?v=c3c89d64e55e"></script>
 <script>
 const byId=id=>document.getElementById(id);
 const canvas=byId('canvas'), overlay=byId('status'), bar=byId('bar'), message=byId('message');
@@ -269,6 +269,7 @@ function failure(error){
 }
 window.kfcTitleReady=()=>{
   requestAnimationFrame(()=>{
+    document.body.classList.remove('in-world');
     document.body.classList.add('ready');
     overlay.hidden=true;
   });
@@ -276,7 +277,7 @@ window.kfcTitleReady=()=>{
 async function boot(){
   const missing=Engine.getMissingFeatures({threads:false});
   if(missing.length)throw Error(missing.join(', '));
-  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":5156008,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+  const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":5157128,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
   const engine=new Engine(config);
   await engine.startGame({onProgress(current,total){
     if(!total)return;
